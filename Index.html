@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOMBOX — Psychedelic Hip-Hop Label</title>
+
+  <!-- Google Fonts: Syne, Shrikhand, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Shrikhand&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#090512',
+            magenta: '#ff2a85',
+            limeacid: '#c8ff2e',
+            tangerine: '#ff7b1c',
+            ultraviolet: '#7b2cbf',
+            cream: '#fff6e6',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            groovy: ['Shrikhand', 'cursive'],
+            sans: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.169.0",
+        "three/addons/": "https://esm.sh/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #090512;
+      --neon-magenta: #ff2a85;
+      --acid-lime: #c8ff2e;
+      --solar-tangerine: #ff7b1c;
+      --ultraviolet: #7b2cbf;
+      --warm-cream: #fff6e6;
+    }
+
+    /* Use overflow-x: clip so scroll-driven choreography never breaks */
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--warm-cream);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fallback psychedelic gradient if WebGL is unavailable */
+    body.webgl-fallback {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 42, 133, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 35%, rgba(123, 44, 191, 0.45), transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(255, 123, 28, 0.3), transparent 50%),
+        #090512;
+      background-attachment: fixed;
+    }
+
+    /* Single Fixed Full-Screen WebGL Canvas */
+    #webgl-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle dark radial vignette scrim to boost foreground readability */
+    .scrim-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(9, 5, 18, 0.12) 0%,
+        rgba(9, 5, 18, 0.58) 100%
+      );
+    }
+
+    /* Foreground scrollable content wrapper */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* High-contrast glassmorphic cards */
+    .glass-panel {
+      background: rgba(12, 7, 24, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 246, 230, 0.14);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-panel-glow {
+      background: rgba(12, 7, 24, 0.76);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        0 0 32px rgba(255, 42, 133, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Psychedelic gradient text */
+    .text-psychedelic {
+      background: linear-gradient(120deg, #fff6e6 0%, #c8ff2e 32%, #ff7b1c 65%, #ff2a85 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Marquee Animation */
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 24s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track {
+        animation: none;
+      }
+    }
+
+    /* 3D Perspective Tilt Artist Cards */
+    .tilt-stage {
+      perspective: 1100px;
+    }
+
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(200, 255, 46, 0.55);
+    }
+
+    .tilt-card .holo-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(200, 255, 46, 0.26) 0%,
+        rgba(255, 42, 133, 0.18) 32%,
+        transparent 68%
+      );
+      mix-blend-mode: screen;
+      z-index: 2;
+    }
+
+    .tilt-card:hover .holo-glare {
+      opacity: 1;
+    }
+
+    .tilt-depth {
+      transform: translateZ(26px);
+    }
+
+    /* Custom Range Sliders */
+    input[type='range'].groove-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 246, 230, 0.16);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type='range'].groove-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #c8ff2e;
+      border: 2px solid #090512;
+      box-shadow: 0 0 12px rgba(200, 255, 46, 0.75);
+      cursor: pointer;
+    }
+
+    /* Audio Visualizer Bars in Navbar */
+    .eq-bar {
+      width: 3px;
+      height: 12px;
+      border-radius: 999px;
+      background: #c8ff2e;
+      transform-origin: bottom;
+      transition: transform 0.08s ease;
+    }
+  </style>
+</head>
+<body class="selection:bg-magenta selection:text-cream">
+  <!-- Single Fixed Full-Screen WebGL Canvas -->
+  <canvas id="webgl-stage" aria-hidden="true"></canvas>
+  <div class="scrim-overlay" aria-hidden="true"></div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 z-50">
+    <!-- Scroll Progress Indicator Bar -->
+    <div class="w-full h-1 bg-white/10">
+      <div
+        id="scroll-progress-bar"
+        class="h-full w-0 bg-gradient-to-r from-limeacid via-tangerine to-magenta transition-all duration-75"
+      ></div>
+    </div>
+
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="glass-panel rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <!-- Brand Logo -->
+        <a href="#hero" class="flex items-center gap-2.5 group">
+          <span
+            class="w-8 h-8 rounded-full bg-gradient-to-tr from-magenta via-tangerine to-limeacid flex items-center justify-center text-obsidian font-display font-extrabold text-sm shadow-lg shadow-magenta/30 group-hover:scale-110 transition-transform"
+          >
+            B
+          </span>
+          <span class="font-display font-extrabold tracking-wider text-base sm:text-lg text-cream">
+            BOOMBOX
+          </span>
+        </a>
+
+        <!-- Section Links (Desktop) -->
+        <div class="hidden md:flex items-center gap-6 text-sm font-medium text-cream/80">
+          <a href="#manifesto" class="hover:text-limeacid transition-colors">The Frequency</a>
+          <a href="#roster" class="hover:text-limeacid transition-colors">The Roster</a>
+          <a href="#vault" class="hover:text-limeacid transition-colors">Wax Vault</a>
+          <a href="#demos" class="hover:text-limeacid transition-colors">Send Demos</a>
+        </div>
+
+        <!-- Persistent Audio Visualizer Play/Mute Pill -->
+        <button
+          id="nav-audio-toggle"
+          type="button"
+          class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-magenta/25 border border-white/15 hover:border-magenta/60 text-xs sm:text-sm font-mono font-semibold text-cream transition-all cursor-pointer"
+          aria-label="Toggle Groove Synth Audio"
+        >
+          <span class="flex items-end gap-0.5 h-3.5" aria-hidden="true">
+            <span class="eq-bar" id="nav-eq-1" style="transform: scaleY(0.3)"></span>
+            <span class="eq-bar" id="nav-eq-2" style="transform: scaleY(0.6)"></span>
+            <span class="eq-bar" id="nav-eq-3" style="transform: scaleY(0.4)"></span>
+            <span class="eq-bar" id="nav-eq-4" style="transform: scaleY(0.5)"></span>
+          </span>
+          <span id="nav-audio-label">DROP BEAT</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Foreground Scrollable Content -->
+  <main class="content-layer">
+    <!-- =========================================================
+         STAGE 1: HERO (0.00 - 0.22)
+    ========================================================== -->
+    <section
+      id="hero"
+      class="min-h-screen flex flex-col justify-between pt-28 pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+    >
+      <!-- Top Hero Pill -->
+      <div class="flex justify-center md:justify-start">
+        <div
+          class="glass-panel rounded-full px-4 py-1.5 inline-flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-limeacid"
+        >
+          <span class="w-2 h-2 rounded-full bg-limeacid animate-pulse"></span>
+          CAT# BBX-077 • ANALOG COSMIC HIP-HOP
+        </div>
+      </div>
+
+      <!-- Center / Lower Hero Headline & CTA -->
+      <div class="mt-auto pt-40 sm:pt-52 md:pt-56 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+        <div class="lg:col-span-8">
+          <p class="font-groovy text-tangerine text-xl sm:text-2xl md:text-3xl mb-2 tracking-wide">
+            Liquid-Light Beats &amp; Heavy Wax
+          </p>
+          <h1
+            class="font-display font-extrabold text-6xl sm:text-7xl md:text-8xl lg:text-9xl leading-[0.88] tracking-tight text-psychedelic drop-shadow-[0_10px_35px_rgba(0,0,0,0.8)]"
+          >
+            BOOMBOX
+          </h1>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <p class="text-sm sm:text-base text-cream/90 leading-relaxed">
+              Independent psychedelic hip-hop label pressing dusty 92 BPM breaks, cosmic funk basslines, and
+              liquid-metal grooves straight to 180g vinyl.
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                id="hero-drop-beat"
+                type="button"
+                class="px-5 py-3 rounded-full bg-gradient-to-r from-magenta via-tangerine to-limeacid text-obsidian font-display font-extrabold text-sm tracking-wide hover:scale-105 active:scale-95 transition-transform shadow-lg shadow-magenta/30 cursor-pointer"
+              >
+                DROP THE BEAT
+              </button>
+              <a
+                href="#manifesto"
+                class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-cream font-mono text-xs tracking-wider uppercase transition-colors"
+              >
+                EXPLORE ↓
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 2: THE FREQUENCY / MANIFESTO (0.22 - 0.45)
+    ========================================================== -->
+    <section id="manifesto" class="min-h-screen flex flex-col justify-center py-24 relative">
+      <!-- Psychedelic Scrolling Marquee -->
+      <div class="w-full overflow-hidden border-y border-white/15 bg-obsidian/70 backdrop-blur-md py-3.5 mb-16">
+        <div class="marquee-track font-display font-extrabold text-xl sm:text-2xl tracking-widest uppercase">
+          <span class="mx-6 text-limeacid">✦ 180G COSMIC VINYL</span>
+          <span class="mx-6 text-magenta">✦ ANALOG TAPE SATURATION</span>
+          <span class="mx-6 text-tangerine">✦ P-FUNK MEETS GOLDEN ERA</span>
+          <span class="mx-6 text-cream">✦ 92 BPM DUSTY BREAKS</span>
+          <span class="mx-6 text-limeacid">✦ 180G COSMIC VINYL</span>
+          <span class="mx-6 text-magenta">✦ ANALOG TAPE SATURATION</span>
+          <span class="mx-6 text-tangerine">✦ P-FUNK MEETS GOLDEN ERA</span>
+          <span class="mx-6 text-cream">✦ 92 BPM DUSTY BREAKS</span>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Spacer for 3D Boombox Close-up on Desktop -->
+        <div class="hidden lg:block lg:col-span-6"></div>
+
+        <!-- Editorial Copy Card -->
+        <div class="lg:col-span-6">
+          <div class="glass-panel-glow rounded-3xl p-6 sm:p-10 space-y-6">
+            <div class="flex items-center justify-between text-xs font-mono text-tangerine uppercase tracking-widest">
+              <span>01 // THE FREQUENCY</span>
+              <span>EST. 1979 / 2026</span>
+            </div>
+
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl leading-tight text-cream">
+              Where <span class="font-groovy text-limeacid font-normal">Liquid Light</span> Meets the MPC.
+            </h2>
+
+            <p class="text-cream/85 text-base sm:text-lg leading-relaxed">
+              We don’t chase sterile algorithms. Every BOOMBOX release is tracked through vintage spring reverbs,
+              overdriven cassette preamps, and sub-heavy 808s—channeling the fearless cosmic spirit of P-Funk,
+              OutKast, Madlib, and J Dilla.
+            </p>
+
+            <div class="grid grid-cols-3 gap-3 pt-2">
+              <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+                <div class="font-display font-extrabold text-2xl sm:text-3xl text-limeacid">48+</div>
+                <div class="font-mono text-[11px] text-cream/70 uppercase mt-1">Wax Pressings</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+                <div class="font-display font-extrabold text-2xl sm:text-3xl text-magenta">100%</div>
+                <div class="font-mono text-[11px] text-cream/70 uppercase mt-1">Analog Mastered</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+                <div class="font-display font-extrabold text-2xl sm:text-3xl text-tangerine">∞</div>
+                <div class="font-mono text-[11px] text-cream/70 uppercase mt-1">Sub-Bass Depth</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 3: THE ROSTER / ARTISTS (0.45 - 0.70)
+    ========================================================== -->
+    <section id="roster" class="min-h-screen py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col justify-center">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div class="glass-panel rounded-3xl px-6 py-5 inline-block max-w-2xl">
+          <p class="font-mono text-xs text-limeacid uppercase tracking-widest mb-2">02 // THE ROSTER</p>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-cream">
+            Cosmic Architects of <span class="font-groovy text-magenta font-normal">the Groove</span>
+          </h2>
+        </div>
+        <p class="font-mono text-xs text-cream/75 glass-panel rounded-full px-4 py-2 self-start md:self-end">
+          HOVER / TILT CARDS • CLICK PREVIEW TO TRIGGER SYNTH
+        </p>
+      </div>
+
+      <!-- 4 CSS 3D Perspective Tilt Artist Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Artist 1 -->
+        <div class="tilt-stage">
+          <article
+            class="tilt-card glass-panel rounded-3xl p-6 h-full flex flex-col justify-between gap-5"
+            data-tilt-card
+          >
+            <div class="holo-glare"></div>
+            <div class="relative z-10 space-y-4 tilt-depth">
+              <div
+                class="w-full aspect-square rounded-2xl bg-gradient-to-br from-magenta/40 via-ultraviolet/50 to-obsidian border border-white/15 flex items-center justify-center relative overflow-hidden"
+              >
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-limeacid to-magenta blur-xl opacity-60"></div>
+                <span class="absolute font-groovy text-4xl text-cream drop-shadow-lg">KK</span>
+                <span
+                  class="absolute bottom-2.5 right-2.5 font-mono text-[10px] px-2 py-0.5 rounded-full bg-obsidian/80 text-limeacid border border-limeacid/40"
+                >
+                  92 BPM
+                </span>
+              </div>
+              <div>
+                <h3 class="font-display font-extrabold text-xl text-cream">Kosmick Kool</h3>
+                <p class="font-mono text-xs text-tangerine mt-0.5">PSYCHEDELIC BOOM-BAP</p>
+                <p class="text-sm text-cream/80 mt-2.5 leading-relaxed">
+                  Chopped 70s Turkish psych-funk loops colliding with neck-snapping SP-1200 drums.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-preview-track="0"
+              class="relative z-10 w-full py-2.5 rounded-xl bg-white/10 hover:bg-limeacid hover:text-obsidian border border-white/15 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              ▶ Preview Track
+            </button>
+          </article>
+        </div>
+
+        <!-- Artist 2 -->
+        <div class="tilt-stage">
+          <article
+            class="tilt-card glass-panel rounded-3xl p-6 h-full flex flex-col justify-between gap-5"
+            data-tilt-card
+          >
+            <div class="holo-glare"></div>
+            <div class="relative z-10 space-y-4 tilt-depth">
+              <div
+                class="w-full aspect-square rounded-2xl bg-gradient-to-br from-tangerine/40 via-magenta/40 to-obsidian border border-white/15 flex items-center justify-center relative overflow-hidden"
+              >
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-tangerine to-ultraviolet blur-xl opacity-65"></div>
+                <span class="absolute font-groovy text-4xl text-cream drop-shadow-lg">VS</span>
+                <span
+                  class="absolute bottom-2.5 right-2.5 font-mono text-[10px] px-2 py-0.5 rounded-full bg-obsidian/80 text-magenta border border-magenta/40"
+                >
+                  84 BPM
+                </span>
+              </div>
+              <div>
+                <h3 class="font-display font-extrabold text-xl text-cream">Velvet Static</h3>
+                <p class="font-mono text-xs text-limeacid mt-0.5">LO-FI SPACE SOUL</p>
+                <p class="text-sm text-cream/80 mt-2.5 leading-relaxed">
+                  Warm Rhodes chords drenched in tape hiss, hypnotic vocal chops, and velvet sub-bass.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-preview-track="2"
+              class="relative z-10 w-full py-2.5 rounded-xl bg-white/10 hover:bg-magenta hover:text-cream border border-white/15 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              ▶ Preview Track
+            </button>
+          </article>
+        </div>
+
+        <!-- Artist 3 -->
+        <div class="tilt-stage">
+          <article
+            class="tilt-card glass-panel rounded-3xl p-6 h-full flex flex-col justify-between gap-5"
+            data-tilt-card
+          >
+            <div class="holo-glare"></div>
+            <div class="relative z-10 space-y-4 tilt-depth">
+              <div
+                class="w-full aspect-square rounded-2xl bg-gradient-to-br from-limeacid/35 via-ultraviolet/50 to-obsidian border border-white/15 flex items-center justify-center relative overflow-hidden"
+              >
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-limeacid to-tangerine blur-xl opacity-60"></div>
+                <span class="absolute font-groovy text-4xl text-cream drop-shadow-lg">AL</span>
+                <span
+                  class="absolute bottom-2.5 right-2.5 font-mono text-[10px] px-2 py-0.5 rounded-full bg-obsidian/80 text-tangerine border border-tangerine/40"
+                >
+                  106 BPM
+                </span>
+              </div>
+              <div>
+                <h3 class="font-display font-extrabold text-xl text-cream">DJ Acid Lotus</h3>
+                <p class="font-mono text-xs text-magenta mt-0.5">FUTURE P-FUNK</p>
+                <p class="text-sm text-cream/80 mt-2.5 leading-relaxed">
+                  Rubberized synth-basslines, squelchy 303 filters, and breakbeat turntablism.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-preview-track="1"
+              class="relative z-10 w-full py-2.5 rounded-xl bg-white/10 hover:bg-tangerine hover:text-obsidian border border-white/15 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              ▶ Preview Track
+            </button>
+          </article>
+        </div>
+
+        <!-- Artist 4 -->
+        <div class="tilt-stage">
+          <article
+            class="tilt-card glass-panel rounded-3xl p-6 h-full flex flex-col justify-between gap-5"
+            data-tilt-card
+          >
+            <div class="holo-glare"></div>
+            <div class="relative z-10 space-y-4 tilt-depth">
+              <div
+                class="w-full aspect-square rounded-2xl bg-gradient-to-br from-ultraviolet/60 via-magenta/35 to-obsidian border border-white/15 flex items-center justify-center relative overflow-hidden"
+              >
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-magenta to-limeacid blur-xl opacity-55"></div>
+                <span class="absolute font-groovy text-4xl text-cream drop-shadow-lg">SB</span>
+                <span
+                  class="absolute bottom-2.5 right-2.5 font-mono text-[10px] px-2 py-0.5 rounded-full bg-obsidian/80 text-cream border border-white/30"
+                >
+                  92 BPM
+                </span>
+              </div>
+              <div>
+                <h3 class="font-display font-extrabold text-xl text-cream">Saffron Breaks</h3>
+                <p class="font-mono text-xs text-tangerine mt-0.5">CRATE-DIGGER INSTRUMENTALS</p>
+                <p class="text-sm text-cream/80 mt-2.5 leading-relaxed">
+                  Dusty sitar stabs, polyrhythmic percussion, and late-night cassette tape collages.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-preview-track="0"
+              class="relative z-10 w-full py-2.5 rounded-xl bg-white/10 hover:bg-limeacid hover:text-obsidian border border-white/15 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              ▶ Preview Track
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 4: THE WAX VAULT / BEAT MACHINE (0.70 - 0.88)
+    ========================================================== -->
+    <section id="vault" class="min-h-screen py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full items-center">
+        <!-- Interactive Web Audio Groove Synthesizer Deck -->
+        <div class="lg:col-span-7">
+          <div class="glass-panel-glow rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-mono text-xs text-limeacid uppercase tracking-widest">03 // THE WAX VAULT</p>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-cream mt-1">
+                  Interactive Groove Deck
+                </h2>
+              </div>
+              <span
+                id="deck-status-badge"
+                class="font-mono text-xs px-3 py-1 rounded-full bg-white/10 border border-white/15 text-cream/80"
+              >
+                STANDBY
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-cream/80">
+              Synthesized live in your browser via Web Audio API. Hit play to make the 3D Boombox woofers thump,
+              LED VU meters bounce, and the psychedelic liquid background pulse to the bass.
+            </p>
+
+            <!-- Track Selector Pills -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="track-selector">
+              <button
+                type="button"
+                data-track-index="0"
+                class="track-btn text-left p-3.5 rounded-2xl border border-limeacid bg-limeacid/15 transition-all cursor-pointer"
+              >
+                <div class="font-mono text-[11px] text-limeacid">SIDE A • 92 BPM</div>
+                <div class="font-display font-bold text-sm text-cream mt-0.5">Dusty Cosmos</div>
+              </button>
+
+              <button
+                type="button"
+                data-track-index="1"
+                class="track-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:border-magenta/60 transition-all cursor-pointer"
+              >
+                <div class="font-mono text-[11px] text-magenta">SIDE B • 106 BPM</div>
+                <div class="font-display font-bold text-sm text-cream mt-0.5">Acid Funk</div>
+              </button>
+
+              <button
+                type="button"
+                data-track-index="2"
+                class="track-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:border-tangerine/60 transition-all cursor-pointer"
+              >
+                <div class="font-mono text-[11px] text-tangerine">SIDE C • 84 BPM</div>
+                <div class="font-display font-bold text-sm text-cream mt-0.5">Velvet Haze</div>
+              </button>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-5 pt-2">
+              <button
+                id="deck-play-btn"
+                type="button"
+                class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-limeacid via-tangerine to-magenta text-obsidian font-display font-extrabold text-sm tracking-wider uppercase hover:scale-[1.03] active:scale-95 transition-transform shadow-lg shadow-limeacid/20 cursor-pointer"
+              >
+                ▶ PLAY GROOVE
+              </button>
+
+              <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[11px] text-cream/75 mb-1.5">
+                    <span>VOLUME</span>
+                    <span id="vol-readout">75%</span>
+                  </div>
+                  <input
+                    id="volume-slider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.75"
+                    class="groove-slider w-full"
+                  />
+                </label>
+
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[11px] text-cream/75 mb-1.5">
+                    <span>PSYCH FILTER</span>
+                    <span id="filter-readout">2400 Hz</span>
+                  </div>
+                  <input
+                    id="filter-slider"
+                    type="range"
+                    min="320"
+                    max="6000"
+                    step="20"
+                    value="2400"
+                    class="groove-slider w-full"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <!-- Live Bass Meter Bar -->
+            <div class="pt-1">
+              <div class="flex justify-between font-mono text-[11px] text-cream/70 mb-1.5">
+                <span>SUB-BASS ENERGY FEED → 3D WOOFERS</span>
+                <span id="bass-readout">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  id="bass-meter-fill"
+                  class="h-full w-0 bg-gradient-to-r from-limeacid via-tangerine to-magenta transition-all duration-75"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Spacer for 3D Angled Boombox & Spinning Vinyls -->
+        <div class="hidden lg:block lg:col-span-5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 5: SEND DEMOS / FOOTER (0.88 - 1.00)
+    ========================================================== -->
+    <section
+      id="demos"
+      class="min-h-screen py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto flex flex-col justify-center"
+    >
+      <div class="glass-panel-glow rounded-3xl p-7 sm:p-10 space-y-6 text-center">
+        <p class="font-mono text-xs text-magenta uppercase tracking-widest">04 // TRANSMISSION</p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-cream">
+          Send Your <span class="font-groovy text-limeacid font-normal">Demos</span> &amp; Join the Vinyl Club
+        </h2>
+        <p class="text-cream/80 max-w-xl mx-auto text-sm sm:text-base">
+          Got dusty beat tapes, cosmic bars, or experimental funk? Drop your link below—or subscribe for
+          limited-edition splatter vinyl drops.
+        </p>
+
+        <form id="demo-form" class="max-w-xl mx-auto space-y-4 text-left pt-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="artist-name" class="block font-mono text-xs text-cream/75 mb-1.5">
+                ARTIST / PRODUCER NAME
+              </label>
+              <input
+                id="artist-name"
+                type="text"
+                required
+                placeholder="e.g. Captain Nebula"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/15 focus:border-limeacid focus:outline-none text-cream placeholder:text-cream/35 text-sm"
+              />
+            </div>
+            <div>
+              <label for="artist-email" class="block font-mono text-xs text-cream/75 mb-1.5">
+                EMAIL ADDRESS
+              </label>
+              <input
+                id="artist-email"
+                type="email"
+                required
+                placeholder="you@cosmos.fm"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/15 focus:border-limeacid focus:outline-none text-cream placeholder:text-cream/35 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="demo-link" class="block font-mono text-xs text-cream/75 mb-1.5">
+              DEMO LINK (OPTIONAL FOR VINYL CLUB)
+            </label>
+            <input
+              id="demo-link"
+              type="url"
+              placeholder="https://soundcloud.com/..."
+              class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/15 focus:border-magenta focus:outline-none text-cream placeholder:text-cream/35 text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-magenta via-tangerine to-limeacid text-obsidian font-display font-extrabold text-sm tracking-wider uppercase hover:scale-[1.01] active:scale-95 transition-transform cursor-pointer"
+          >
+            TRANSMIT TO BOOMBOX HQ
+          </button>
+
+          <!-- Inline Form Feedback Message Box (never uses alert) -->
+          <div
+            id="form-feedback"
+            class="hidden rounded-xl px-4 py-3 text-sm font-mono bg-limeacid/15 border border-limeacid/50 text-limeacid text-center"
+            role="status"
+          ></div>
+        </form>
+      </div>
+
+      <footer class="mt-10 text-center font-mono text-xs text-cream/55 space-y-2">
+        <p>© 2026 BOOMBOX RECORDS • ALL RIGHTS RESERVED • PRESSED IN COSMIC STEREO</p>
+        <p class="text-[11px] text-cream/40">
+          Move your cursor or tap anywhere to ripple the liquid-light field.
+        </p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MAIN APPLICATION SCRIPT (Three.js + GLSL + Web Audio)
+  ========================================================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    /* =========================================================
+       1. CUSTOMIZATION CONSTANTS
+       Tweak colors, fluid viscosity, boombox proportions, and
+       scroll choreography keyframes right here.
+    ========================================================== */
+    const THEME_COLORS = {
+      obsidian: 0x090512,
+      magenta: 0xff2a85,
+      acidLime: 0xc8ff2e,
+      tangerine: 0xff7b1c,
+      ultraviolet: 0x7b2cbf,
+      cream: 0xfff6e6,
+    };
+
+    const FLUID_CONFIG = {
+      autoDriftSpeed: 0.22,
+      cursorDamping: 7.5,
+      velocityDecay: 4.5,
+      rippleSpeed: 1.45,
+      rippleDecay: 1.35,
+      baseTurbulence: 1.15,
+    };
+
+    const BOOMBOX_CONFIG = {
+      chassisWidth: 3.1,
+      chassisHeight: 1.55,
+      chassisDepth: 0.92,
+      wooferRadius: 0.56,
+      orbitVinylCount: 5,
+      orbitRingCount: 4,
+    };
+
+    // Normalized scroll keyframes (0.0 -> 1.0)
+    // pos: boombox position, rot: boombox rotation, camPos: camera position, explode: exploded-view factor
+    const SCROLL_KEYFRAMES = [
+      {
+        t: 0.0,
+        pos: [0.0, 0.25, 0.0],
+        rot: [0.08, -0.22, 0.02],
+        camPos: [0.0, 0.25, 5.4],
+        explode: 0.0,
+      },
+      {
+        t: 0.28,
+        pos: [-1.15, -0.05, 0.45],
+        rot: [0.14, 0.52, -0.04],
+        camPos: [-0.2, 0.15, 3.85],
+        explode: 0.05,
+      },
+      {
+        t: 0.56,
+        pos: [0.0, 0.05, -0.8],
+        rot: [0.22, -0.45, 0.06],
+        camPos: [0.0, 0.35, 6.2],
+        explode: 1.0,
+      },
+      {
+        t: 0.80,
+        pos: [1.25, -0.1, 0.2],
+        rot: [-0.14, -0.68, 0.12],
+        camPos: [0.2, 0.15, 4.7],
+        explode: 0.2,
+      },
+      {
+        t: 1.0,
+        pos: [0.0, 0.15, -0.6],
+        rot: [0.06, 0.0, 0.0],
+        camPos: [0.0, 0.2, 5.3],
+        explode: 0.0,
+      },
+    ];
+
+    /* =========================================================
+       2. ENVIRONMENT & ACCESSIBILITY CHECKS
+    ========================================================== */
+    const isMobile = window.innerWidth < 768;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* =========================================================
+       3. WEB AUDIO API GROOVE SYNTHESIZER (Zero External Files)
+    ========================================================== */
+    const TRACKS = [
+      {
+        name: 'Dusty Cosmos',
+        bpm: 92,
+        bassNotes: [55, 0, 55, 65.41, 0, 73.42, 65.41, 0, 55, 0, 49, 0, 61.74, 0, 65.41, 0],
+        chordFreqs: [220, 261.63, 329.63, 392.0],
+        kickSteps: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+        snareSteps: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+      },
+      {
+        name: 'Acid Funk',
+        bpm: 106,
+        bassNotes: [65.41, 65.41, 0, 77.78, 87.31, 0, 77.78, 65.41, 98.0, 0, 87.31, 0, 77.78, 73.42, 65.41, 0],
+        chordFreqs: [261.63, 311.13, 392.0, 466.16],
+        kickSteps: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0],
+        snareSteps: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+      },
+      {
+        name: 'Velvet Haze',
+        bpm: 84,
+        bassNotes: [49.0, 0, 0, 58.27, 0, 65.41, 0, 0, 49.0, 0, 73.42, 0, 65.41, 0, 58.27, 0],
+        chordFreqs: [196.0, 246.94, 293.66, 369.99],
+        kickSteps: [1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0],
+        snareSteps: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      },
+    ];
+
+    class GrooveSynth {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.masterFilter = null;
+        this.analyser = null;
+        this.freqData = null;
+        this.noiseBuffer = null;
+        this.isPlaying = false;
+        this.currentTrackIndex = 0;
+        this.step = 0;
+        this.timerId = null;
+        this.volume = 0.75;
+        this.filterCutoff = 2400;
+        this.bassEnergy = 0;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.masterFilter = this.ctx.createBiquadFilter();
+        this.masterFilter.type = 'lowpass';
+        this.masterFilter.frequency.value = this.filterCutoff;
+        this.masterFilter.Q.value = 1.6;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.volume;
+
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 128;
+        this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+        this.masterFilter.connect(this.masterGain);
+        this.masterGain.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+
+        // Pre-generate white noise buffer for snare & hi-hat
+        const bufferSize = this.ctx.sampleRate * 0.5;
+        this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+      }
+
+      playKick(time) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+
+        gain.gain.setValueAtTime(0.95, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+
+        osc.connect(gain);
+        gain.connect(this.masterFilter);
+        osc.start(time);
+        osc.stop(time + 0.3);
+      }
+
+      playSnare(time) {
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1650;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.42, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterFilter);
+        noise.start(time);
+        noise.stop(time + 0.18);
+      }
+
+      playHiHat(time, accent = false) {
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 7200;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(accent ? 0.16 : 0.08, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterFilter);
+        noise.start(time);
+        noise.stop(time + 0.06);
+      }
+
+      playBass(time, freq) {
+        if (!freq) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        const bassFilter = this.ctx.createBiquadFilter();
+        bassFilter.type = 'lowpass';
+        bassFilter.frequency.setValueAtTime(420, time);
+        bassFilter.frequency.exponentialRampToValueAtTime(140, time + 0.22);
+
+        gain.gain.setValueAtTime(0.32, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+
+        osc.connect(bassFilter);
+        bassFilter.connect(gain);
+        gain.connect(this.masterFilter);
+        osc.start(time);
+        osc.stop(time + 0.26);
+      }
+
+      playChordStab(time, freqs) {
+        freqs.forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, time);
+
+          gain.gain.setValueAtTime(0.075, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.42);
+
+          osc.connect(gain);
+          gain.connect(this.masterFilter);
+          osc.start(time);
+          osc.stop(time + 0.45);
+        });
+      }
+
+      tick() {
+        if (!this.isPlaying || !this.ctx) return;
+        const track = TRACKS[this.currentTrackIndex];
+        const now = this.ctx.currentTime;
+        const s = this.step % 16;
+
+        if (track.kickSteps[s]) this.playKick(now);
+        if (track.snareSteps[s]) this.playSnare(now);
+        if (s % 2 === 0) this.playHiHat(now, s % 4 === 2);
+        if (track.bassNotes[s]) this.playBass(now, track.bassNotes[s]);
+        if (s === 0 || s === 10) this.playChordStab(now, track.chordFreqs);
+
+        this.step++;
+      }
+
+      start() {
+        this.init();
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.step = 0;
+        this.restartInterval();
+        this.updateUI();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerId) {
+          clearInterval(this.timerId);
+          this.timerId = null;
+        }
+        this.updateUI();
+      }
+
+      toggle() {
+        if (this.isPlaying) this.stop();
+        else this.start();
+      }
+
+      setTrack(index) {
+        this.currentTrackIndex = index;
+        if (this.isPlaying) {
+          this.restartInterval();
+        }
+        this.updateUI();
+      }
+
+      restartInterval() {
+        if (this.timerId) clearInterval(this.timerId);
+        const bpm = TRACKS[this.currentTrackIndex].bpm;
+        const stepMs = (60 / bpm / 4) * 1000;
+        this.tick();
+        this.timerId = setInterval(() => this.tick(), stepMs);
+      }
+
+      setVolume(val) {
+        this.volume = val;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(val, this.ctx.currentTime, 0.03);
+        }
+      }
+
+      setFilter(val) {
+        this.filterCutoff = val;
+        if (this.masterFilter && this.ctx) {
+          this.masterFilter.frequency.setTargetAtTime(val, this.ctx.currentTime, 0.03);
+        }
+      }
+
+      sampleBassEnergy() {
+        if (!this.isPlaying || !this.analyser || !this.freqData) {
+          this.bassEnergy *= 0.88;
+          return this.bassEnergy;
+        }
+        this.analyser.getByteFrequencyData(this.freqData);
+        let sum = 0;
+        // Lowest 8 bins capture kick & sub-bass
+        for (let i = 0; i < 8; i++) sum += this.freqData[i];
+        const normalized = sum / (8 * 255);
+        this.bassEnergy = THREE.MathUtils.lerp(this.bassEnergy, normalized, 0.35);
+        return this.bassEnergy;
+      }
+
+      updateUI() {
+        const navLabel = document.getElementById('nav-audio-label');
+        const deckBtn = document.getElementById('deck-play-btn');
+        const statusBadge = document.getElementById('deck-status-badge');
+        const track = TRACKS[this.currentTrackIndex];
+
+        if (navLabel) navLabel.textContent = this.isPlaying ? 'LIVE • MUTE' : 'DROP BEAT';
+        if (deckBtn) deckBtn.textContent = this.isPlaying ? '❚❚ PAUSE GROOVE' : '▶ PLAY GROOVE';
+        if (statusBadge) {
+          statusBadge.textContent = this.isPlaying
+            ? `PLAYING • ${track.bpm} BPM`
+            : 'STANDBY';
+          statusBadge.className = this.isPlaying
+            ? 'font-mono text-xs px-3 py-1 rounded-full bg-limeacid/20 border border-limeacid/60 text-limeacid'
+            : 'font-mono text-xs px-3 py-1 rounded-full bg-white/10 border border-white/15 text-cream/80';
+        }
+
+        document.querySelectorAll('.track-btn').forEach((btn) => {
+          const idx = Number(btn.dataset.trackIndex);
+          if (idx === this.currentTrackIndex) {
+            btn.classList.add('border-limeacid', 'bg-limeacid/15');
+            btn.classList.remove('border-white/15', 'bg-white/5');
+          } else {
+            btn.classList.remove('border-limeacid', 'bg-limeacid/15');
+            btn.classList.add('border-white/15', 'bg-white/5');
+          }
+        });
+      }
+    }
+
+    const synth = new GrooveSynth();
+
+    /* =========================================================
+       4. SINGLE SHARED THREE.JS WEBGL STAGE
+          (Fluid Shader Background + Procedural 3D Boombox)
+    ========================================================== */
+    let renderer, scene, camera, bgScene, bgCamera, fluidUniforms;
+    let boomboxGroup, leftWooferGroup, rightWooferGroup, handleGroup, reelLeft, reelRight;
+    let eqBars = [];
+    let orbitingVinyls = [];
+    let orbitingRings = [];
+    let webglActive = false;
+
+    // Unified pointer & scroll state
+    const pointerTarget = { x: 0.5, y: 0.5 };
+    const pointerSmooth = { x: 0.5, y: 0.5 };
+    const pointerPrev = { x: 0.5, y: 0.5 };
+    let pointerVelocity = 0;
+    let rippleCenter = { x: 0.5, y: 0.5 };
+    let rippleTime = 10.0; // > 5 means inactive
+
+    let scrollTarget = 0;
+    let scrollSmooth = 0;
+    let isPageHidden = false;
+    let rafId = null;
+
+    function initWebGL() {
+      const canvas = document.getElementById('webgl-stage');
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: !isMobile,
+          alpha: false,
+          powerPreference: 'high-performance',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        renderer.autoClear = false;
+
+        // --- A. Psychedelic Fluid Liquid-Oil Background Scene ---
+        bgScene = new THREE.Scene();
+        bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+        const octaves = isMobile ? 3 : 5;
+        fluidUniforms = {
+          uTime: { value: 0 },
+          uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+          uPointer: { value: new THREE.Vector2(0.5, 0.5) },
+          uVelocity: { value: 0.0 },
+          uRippleCenter: { value: new THREE.Vector2(0.5, 0.5) },
+          uRippleTime: { value: 10.0 },
+          uScroll: { value: 0.0 },
+          uBass: { value: 0.0 },
+        };
+
+        const fluidMaterial = new THREE.ShaderMaterial({
+          depthWrite: false,
+          depthTest: false,
+          uniforms: fluidUniforms,
+          vertexShader: /* glsl */ `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = vec4(position.xy, 0.0, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            precision highp float;
+            varying vec2 vUv;
+
+            uniform float uTime;
+            uniform vec2 uResolution;
+            uniform vec2 uPointer;
+            uniform float uVelocity;
+            uniform vec2 uRippleCenter;
+            uniform float uRippleTime;
+            uniform float uScroll;
+            uniform float uBass;
+
+            float hash(vec2 p) {
+              return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+
+            float noise(vec2 p) {
+              vec2 i = floor(p);
+              vec2 f = fract(p);
+              vec2 u = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                u.y
+              );
+            }
+
+            float fbm(vec2 p) {
+              float v = 0.0;
+              float a = 0.5;
+              mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+              for (int i = 0; i < ${octaves}; i++) {
+                v += a * noise(p);
+                p = rot * p * 2.02 + vec2(1.7, 9.2);
+                a *= 0.5;
+              }
+              return v;
+            }
+
+            void main() {
+              vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+              vec2 uv = (vUv - 0.5) * aspect;
+              vec2 ptr = (uPointer - 0.5) * aspect;
+              vec2 rip = (uRippleCenter - 0.5) * aspect;
+
+              float t = uTime * ${FLUID_CONFIG.autoDriftSpeed.toFixed(2)} + uScroll * 1.6;
+
+              // Pointer liquid swirl distortion
+              vec2 toPtr = uv - ptr;
+              float distPtr = length(toPtr);
+              float swirl = exp(-distPtr * 3.4) * (0.35 + uVelocity * 1.4);
+              uv += vec2(-toPtr.y, toPtr.x) * swirl;
+
+              // Expanding click/tap liquid shockwave ripple
+              float distRip = length(uv - rip);
+              float wave = sin((distRip - uRippleTime * ${FLUID_CONFIG.rippleSpeed.toFixed(2)}) * 26.0);
+              float rippleMask = exp(-abs(distRip - uRippleTime * ${FLUID_CONFIG.rippleSpeed.toFixed(2)}) * 9.0)
+                               * exp(-uRippleTime * ${FLUID_CONFIG.rippleDecay.toFixed(2)});
+              uv += normalize(uv - rip + 0.0001) * wave * rippleMask * 0.065;
+
+              // Domain-warped FBM liquid-oil projection
+              vec2 q = vec2(
+                fbm(uv * 1.8 + vec2(0.0, t * 0.6)),
+                fbm(uv * 1.8 + vec2(5.2, -t * 0.5))
+              );
+              vec2 r = vec2(
+                fbm(uv * 2.1 + 3.2 * q + vec2(1.7, 9.2) + 0.25 * t),
+                fbm(uv * 2.1 + 3.2 * q + vec2(8.3, 2.8) - 0.22 * t)
+              );
+              float f = fbm(uv * 2.2 + 2.8 * r + uBass * 0.35);
+
+              // Psychedelic palette blending
+              vec3 cObsidian = vec3(0.035, 0.020, 0.071);
+              vec3 cViolet   = vec3(0.482, 0.173, 0.749);
+              vec3 cMagenta  = vec3(1.000, 0.165, 0.522);
+              vec3 cOrange   = vec3(1.000, 0.482, 0.110);
+              vec3 cLime     = vec3(0.784, 1.000, 0.180);
+
+              vec3 col = mix(cObsidian, cViolet, smoothstep(0.18, 0.55, f));
+              col = mix(col, cMagenta, smoothstep(0.45, 0.76, length(q)));
+              col = mix(col, cOrange, smoothstep(0.55, 0.88, r.x) * (0.55 + uScroll * 0.35));
+              col = mix(col, cLime, smoothstep(0.72, 0.96, r.y) * (0.35 + uBass * 0.65));
+
+              // Subtle dark vignette for text legibility
+              float vig = 1.0 - smoothstep(0.45, 1.35, length(uv));
+              col *= mix(0.42, 0.92, vig);
+
+              // Ripple highlight shimmer
+              col += cLime * rippleMask * 0.38;
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `,
+        });
+
+        const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fluidMaterial);
+        bgScene.add(bgQuad);
+
+        // --- B. Main 3D Scene & Camera ---
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0.25, 5.4);
+
+        // Procedural Studio Environment Map for Chrome & Iridescence
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        pmrem.dispose();
+
+        // Balanced 3-Point Lighting Rig
+        const ambientLight = new THREE.AmbientLight(0xfff6e6, 0.38);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(THEME_COLORS.tangerine, 2.4);
+        keyLight.position.set(4.5, 5.0, 5.5);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(THEME_COLORS.magenta, 2.6);
+        rimLight.position.set(-5.0, 2.5, -3.5);
+        scene.add(rimLight);
+
+        const kickerLight = new THREE.PointLight(THEME_COLORS.acidLime, 2.8, 16);
+        kickerLight.position.set(2.5, -2.5, 3.2);
+        scene.add(kickerLight);
+
+        // Build Procedural 3D Retro Boombox & Orbiting Vinyls
+        buildBoombox();
+        buildOrbitingElements();
+
+        webglActive = true;
+      } catch (err) {
+        console.warn('WebGL unavailable, activating psychedelic CSS fallback:', err);
+        document.body.classList.add('webgl-fallback');
+        canvas.style.display = 'none';
+      }
+    }
+
+    function buildBoombox() {
+      boomboxGroup = new THREE.Group();
+      scene.add(boomboxGroup);
+
+      const segs = isMobile ? 24 : 40;
+
+      // Materials
+      const chassisMat = new THREE.MeshPhysicalMaterial({
+        color: 0x161124,
+        metalness: 0.72,
+        roughness: 0.24,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.18,
+      });
+
+      const chromeMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf4f0ff,
+        metalness: 0.98,
+        roughness: 0.08,
+        iridescence: 0.75,
+        iridescenceIOR: 1.35,
+      });
+
+      const accentMagentaMat = new THREE.MeshPhysicalMaterial({
+        color: THEME_COLORS.magenta,
+        metalness: 0.5,
+        roughness: 0.2,
+        clearcoat: 1.0,
+        emissive: THEME_COLORS.magenta,
+        emissiveIntensity: 0.18,
+      });
+
+      const rubberMat = new THREE.MeshStandardMaterial({
+        color: 0x0b0812,
+        metalness: 0.15,
+        roughness: 0.72,
+      });
+
+      // Main Sculpted Chassis
+      const bodyGeo = new THREE.BoxGeometry(
+        BOOMBOX_CONFIG.chassisWidth,
+        BOOMBOX_CONFIG.chassisHeight,
+        BOOMBOX_CONFIG.chassisDepth
+      );
+      const bodyMesh = new THREE.Mesh(bodyGeo, chassisMat);
+      boomboxGroup.add(bodyMesh);
+
+      // Chrome Front Trim Frame
+      const trimGeo = new THREE.BoxGeometry(
+        BOOMBOX_CONFIG.chassisWidth + 0.06,
+        BOOMBOX_CONFIG.chassisHeight + 0.06,
+        0.08
+      );
+      const trimMesh = new THREE.Mesh(trimGeo, chromeMat);
+      trimMesh.position.z = BOOMBOX_CONFIG.chassisDepth * 0.48;
+      boomboxGroup.add(trimMesh);
+
+      // Top Carry Handle Group (animates in exploded view)
+      handleGroup = new THREE.Group();
+      const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.95, 16), chromeMat);
+      handleBar.rotation.z = Math.PI / 2;
+      handleBar.position.set(0, 1.12, 0);
+      handleGroup.add(handleBar);
+
+      [-0.95, 0.95].forEach((xPos) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.38, 14), chromeMat);
+        post.position.set(xPos, 0.93, 0);
+        handleGroup.add(post);
+      });
+
+      // Extendable Chrome Antenna
+      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.025, 1.55, 12), chromeMat);
+      antenna.position.set(1.28, 1.42, -0.22);
+      antenna.rotation.z = -0.28;
+      handleGroup.add(antenna);
+
+      const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 14), accentMagentaMat);
+      antennaTip.position.set(1.49, 2.15, -0.22);
+      handleGroup.add(antennaTip);
+
+      // Top Control Dials
+      [-0.55, -0.22, 0.22, 0.55].forEach((xPos, i) => {
+        const dial = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.09, 0.1, 0.14, 20),
+          i % 2 === 0 ? chromeMat : accentMagentaMat
+        );
+        dial.position.set(xPos, 0.84, 0.18);
+        handleGroup.add(dial);
+      });
+      boomboxGroup.add(handleGroup);
+
+      // Twin Multi-Ring Woofers
+      function createWoofer(xOffset) {
+        const group = new THREE.Group();
+        group.position.set(xOffset, -0.04, BOOMBOX_CONFIG.chassisDepth * 0.52);
+
+        const outerRing = new THREE.Mesh(
+          new THREE.TorusGeometry(BOOMBOX_CONFIG.wooferRadius, 0.065, 16, segs),
+          chromeMat
+        );
+        group.add(outerRing);
+
+        const surround = new THREE.Mesh(
+          new THREE.TorusGeometry(BOOMBOX_CONFIG.wooferRadius * 0.82, 0.06, 14, segs),
+          rubberMat
+        );
+        surround.position.z = 0.015;
+        group.add(surround);
+
+        const cone = new THREE.Mesh(
+          new THREE.CylinderGeometry(
+            BOOMBOX_CONFIG.wooferRadius * 0.32,
+            BOOMBOX_CONFIG.wooferRadius * 0.78,
+            0.14,
+            segs
+          ),
+          chassisMat
+        );
+        cone.rotation.x = Math.PI / 2;
+        cone.position.z = -0.02;
+        group.add(cone);
+
+        const dustCap = new THREE.Mesh(
+          new THREE.SphereGeometry(BOOMBOX_CONFIG.wooferRadius * 0.28, 20, 16),
+          accentMagentaMat
+        );
+        dustCap.scale.set(1, 1, 0.45);
+        dustCap.position.z = 0.04;
+        group.add(dustCap);
+
+        return group;
+      }
+
+      leftWooferGroup = createWoofer(-0.92);
+      rightWooferGroup = createWoofer(0.92);
+      boomboxGroup.add(leftWooferGroup, rightWooferGroup);
+
+      // Central Cassette Deck with Transmissive Glass Door
+      const deckBack = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.48, 0.08), rubberMat);
+      deckBack.position.set(0, -0.14, BOOMBOX_CONFIG.chassisDepth * 0.48);
+      boomboxGroup.add(deckBack);
+
+      function createTapeReel(xPos) {
+        const reel = new THREE.Group();
+        reel.position.set(xPos, -0.14, BOOMBOX_CONFIG.chassisDepth * 0.53);
+        const hub = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 10, 20), chromeMat);
+        reel.add(hub);
+        for (let i = 0; i < 3; i++) {
+          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.02), accentMagentaMat);
+          spoke.rotation.z = (i * Math.PI) / 3;
+          reel.add(spoke);
+        }
+        return reel;
+      }
+
+      reelLeft = createTapeReel(-0.16);
+      reelRight = createTapeReel(0.16);
+      boomboxGroup.add(reelLeft, reelRight);
+
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        metalness: 0.05,
+        roughness: 0.06,
+        transmission: 0.82,
+        thickness: 0.15,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.55,
+      });
+      const glassDoor = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.52, 0.03), glassMat);
+      glassDoor.position.set(0, -0.14, BOOMBOX_CONFIG.chassisDepth * 0.57);
+      boomboxGroup.add(glassDoor);
+
+      // Glowing Equalizer LED Bars above Cassette Deck
+      const ledColors = [
+        THEME_COLORS.acidLime,
+        THEME_COLORS.acidLime,
+        THEME_COLORS.tangerine,
+        THEME_COLORS.tangerine,
+        THEME_COLORS.magenta,
+        THEME_COLORS.magenta,
+      ];
+      eqBars = [];
+      for (let i = 0; i < 6; i++) {
+        const mat = new THREE.MeshStandardMaterial({
+          color: ledColors[i],
+          emissive: ledColors[i],
+          emissiveIntensity: 1.6,
+          roughness: 0.2,
+        });
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.04), mat);
+        bar.position.set(-0.25 + i * 0.1, 0.36, BOOMBOX_CONFIG.chassisDepth * 0.54);
+        boomboxGroup.add(bar);
+        eqBars.push(bar);
+      }
+    }
+
+    function buildOrbitingElements() {
+      const segs = isMobile ? 24 : 40;
+      const vinylMat = new THREE.MeshPhysicalMaterial({
+        color: 0x100b1c,
+        metalness: 0.92,
+        roughness: 0.14,
+        iridescence: 1.0,
+        iridescenceIOR: 1.4,
+        clearcoat: 1.0,
+      });
+
+      const labelColors = [
+        THEME_COLORS.magenta,
+        THEME_COLORS.acidLime,
+        THEME_COLORS.tangerine,
+        THEME_COLORS.ultraviolet,
+        THEME_COLORS.magenta,
+      ];
+
+      // Orbiting Iridescent Chrome Vinyl Records
+      for (let i = 0; i < BOOMBOX_CONFIG.orbitVinylCount; i++) {
+        const vinylGroup = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.025, segs), vinylMat);
+        disc.rotation.x = Math.PI / 2;
+        vinylGroup.add(disc);
+
+        const labelMat = new THREE.MeshStandardMaterial({
+          color: labelColors[i % labelColors.length],
+          emissive: labelColors[i % labelColors.length],
+          emissiveIntensity: 0.35,
+          roughness: 0.3,
+        });
+        const label = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.032, 20), labelMat);
+        label.rotation.x = Math.PI / 2;
+        vinylGroup.add(label);
+
+        const angle = (i / BOOMBOX_CONFIG.orbitVinylCount) * Math.PI * 2;
+        vinylGroup.userData = {
+          baseAngle: angle,
+          radius: 2.35 + (i % 2) * 0.45,
+          yOffset: (i - 2) * 0.42,
+          speed: 0.28 + i * 0.06,
+        };
+
+        scene.add(vinylGroup);
+        orbitingVinyls.push(vinylGroup);
+      }
+
+      // Glossy Psychedelic Liquid-Metal Torus Rings
+      const ringMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        metalness: 1.0,
+        roughness: 0.06,
+        iridescence: 1.0,
+        iridescenceIOR: 1.5,
+      });
+
+      for (let i = 0; i < BOOMBOX_CONFIG.orbitRingCount; i++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.075, 16, segs), ringMat);
+        ring.userData = {
+          baseAngle: (i / BOOMBOX_CONFIG.orbitRingCount) * Math.PI * 2 + 0.5,
+          radius: 2.9,
+          yOffset: (i % 2 === 0 ? 1 : -1) * 0.95,
+          speed: -0.22 - i * 0.05,
+        };
+        scene.add(ring);
+        orbitingRings.push(ring);
+      }
+    }
+
+    /* =========================================================
+       5. SCROLL CHOREOGRAPHY INTERPOLATION
+    ========================================================== */
+    function sampleKeyframes(progress) {
+      const p = THREE.MathUtils.clamp(progress, 0, 1);
+      let k0 = SCROLL_KEYFRAMES[0];
+      let k1 = SCROLL_KEYFRAMES[SCROLL_KEYFRAMES.length - 1];
+
+      for (let i = 0; i < SCROLL_KEYFRAMES.length - 1; i++) {
+        if (p >= SCROLL_KEYFRAMES[i].t && p <= SCROLL_KEYFRAMES[i + 1].t) {
+          k0 = SCROLL_KEYFRAMES[i];
+          k1 = SCROLL_KEYFRAMES[i + 1];
+          break;
+        }
+      }
+
+      const span = Math.max(k1.t - k0.t, 0.0001);
+      const localT = THREE.MathUtils.smoothstep((p - k0.t) / span, 0, 1);
+
+      return {
+        pos: [
+          THREE.MathUtils.lerp(k0.pos[0], k1.pos[0], localT),
+          THREE.MathUtils.lerp(k0.pos[1], k1.pos[1], localT),
+          THREE.MathUtils.lerp(k0.pos[2], k1.pos[2], localT),
+        ],
+        rot: [
+          THREE.MathUtils.lerp(k0.rot[0], k1.rot[0], localT),
+          THREE.MathUtils.lerp(k0.rot[1], k1.rot[1], localT),
+          THREE.MathUtils.lerp(k0.rot[2], k1.rot[2], localT),
+        ],
+        camPos: [
+          THREE.MathUtils.lerp(k0.camPos[0], k1.camPos[0], localT),
+          THREE.MathUtils.lerp(k0.camPos[1], k1.camPos[1], localT),
+          THREE.MathUtils.lerp(k0.camPos[2], k1.camPos[2], localT),
+        ],
+        explode: THREE.MathUtils.lerp(k0.explode, k1.explode, localT),
+      };
+    }
+
+    /* =========================================================
+       6. ANIMATION LOOP (Clamped Delta Time + Visibility Pause)
+    ========================================================== */
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    function animate(now) {
+      if (isPageHidden) return;
+      rafId = requestAnimationFrame(animate);
+
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (!prefersReducedMotion) {
+        elapsed += dt;
+      }
+
+      // Smooth pointer & velocity
+      const damp = 1 - Math.exp(-FLUID_CONFIG.cursorDamping * dt);
+      pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * damp;
+      pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * damp;
+
+      const dx = pointerSmooth.x - pointerPrev.x;
+      const dy = pointerSmooth.y - pointerPrev.y;
+      const instVel = Math.hypot(dx, dy) / Math.max(dt, 0.001);
+      pointerVelocity = THREE.MathUtils.lerp(
+        pointerVelocity,
+        Math.min(instVel * 0.35, 1.5),
+        1 - Math.exp(-FLUID_CONFIG.velocityDecay * dt)
+      );
+      pointerPrev.x = pointerSmooth.x;
+      pointerPrev.y = pointerSmooth.y;
+
+      rippleTime += dt;
+
+      // Smooth scroll progress
+      scrollSmooth += (scrollTarget - scrollSmooth) * (1 - Math.exp(-6.5 * dt));
+
+      // Audio bass energy
+      const bass = synth.sampleBassEnergy();
+      updateAudioVisuals(bass);
+
+      if (!webglActive) return;
+
+      // Update Fluid Shader Uniforms
+      fluidUniforms.uTime.value = elapsed;
+      fluidUniforms.uPointer.value.set(pointerSmooth.x, 1.0 - pointerSmooth.y);
+      fluidUniforms.uVelocity.value = pointerVelocity;
+      fluidUniforms.uRippleCenter.value.set(rippleCenter.x, 1.0 - rippleCenter.y);
+      fluidUniforms.uRippleTime.value = rippleTime;
+      fluidUniforms.uScroll.value = scrollSmooth;
+      fluidUniforms.uBass.value = bass;
+
+      // Scroll-Driven 3D Choreography
+      const kf = sampleKeyframes(prefersReducedMotion ? 0 : scrollSmooth);
+      const bob = prefersReducedMotion ? 0 : Math.sin(elapsed * 2.1) * 0.08;
+
+      // Responsive scale on narrow screens
+      const mobileScale = isMobile ? 0.68 : 1.0;
+      boomboxGroup.scale.setScalar(mobileScale);
+
+      // Apply position + pointer parallax
+      const parallaxX = (pointerSmooth.x - 0.5) * 0.45;
+      const parallaxY = (pointerSmooth.y - 0.5) * 0.32;
+
+      boomboxGroup.position.set(
+        kf.pos[0] * (isMobile ? 0.35 : 1.0),
+        kf.pos[1] + bob,
+        kf.pos[2]
+      );
+
+      boomboxGroup.rotation.set(
+        kf.rot[0] + parallaxY * 0.45,
+        kf.rot[1] + parallaxX * 0.65,
+        kf.rot[2]
+      );
+
+      camera.position.set(
+        kf.camPos[0] + parallaxX * 0.35,
+        kf.camPos[1] - parallaxY * 0.25,
+        kf.camPos[2]
+      );
+      camera.lookAt(0, 0.05, 0);
+
+      // Exploded-View & Bass-Reactive Woofer Thump
+      const thump = 1.0 + bass * 0.22;
+      const explodeOffset = kf.explode * 0.55;
+
+      leftWooferGroup.scale.setScalar(thump);
+      rightWooferGroup.scale.setScalar(thump);
+      leftWooferGroup.position.x = -0.92 - explodeOffset * 0.7;
+      rightWooferGroup.position.x = 0.92 + explodeOffset * 0.7;
+      leftWooferGroup.position.z = BOOMBOX_CONFIG.chassisDepth * 0.52 + explodeOffset * 0.5 + bass * 0.08;
+      rightWooferGroup.position.z = BOOMBOX_CONFIG.chassisDepth * 0.52 + explodeOffset * 0.5 + bass * 0.08;
+
+      handleGroup.position.y = explodeOffset * 0.65;
+
+      // Spin Cassette Tape Reels
+      if (!prefersReducedMotion) {
+        const reelSpeed = synth.isPlaying ? 4.2 : 1.1;
+        reelLeft.rotation.z -= dt * reelSpeed;
+        reelRight.rotation.z -= dt * reelSpeed;
+      }
+
+      // Bounce 3D Equalizer LED Bars
+      eqBars.forEach((bar, i) => {
+        const wave = Math.sin(elapsed * 6.5 + i * 1.1) * 0.25 + 0.45;
+        const level = synth.isPlaying ? 0.35 + bass * 1.65 * (0.7 + (i % 3) * 0.25) : wave * 0.55;
+        bar.scale.y = Math.max(0.2, level);
+      });
+
+      // Orbiting Vinyls & Liquid-Metal Rings
+      orbitingVinyls.forEach((v, idx) => {
+        const d = v.userData;
+        const a = d.baseAngle + elapsed * d.speed;
+        const r = (d.radius + kf.explode * 0.85) * (isMobile ? 0.78 : 1.0);
+        v.position.set(
+          Math.cos(a) * r,
+          d.yOffset + Math.sin(elapsed * 1.4 + idx) * 0.22,
+          Math.sin(a) * r * 0.65 - 0.5
+        );
+        v.rotation.z += dt * (synth.isPlaying ? 2.4 : 0.7);
+        v.rotation.y = Math.sin(elapsed * 0.8 + idx) * 0.5;
+      });
+
+      orbitingRings.forEach((ring, idx) => {
+        const d = ring.userData;
+        const a = d.baseAngle + elapsed * d.speed;
+        const r = (d.radius + kf.explode * 0.6) * (isMobile ? 0.75 : 1.0);
+        ring.position.set(Math.cos(a) * r, d.yOffset, Math.sin(a) * r * 0.55 - 0.8);
+        ring.rotation.x += dt * 0.6;
+        ring.rotation.y += dt * 0.9;
+      });
+
+      // Render Background Fluid Pass -> Clear Depth -> Render 3D Scene
+      renderer.clear();
+      renderer.render(bgScene, bgCamera);
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+    }
+
+    function updateAudioVisuals(bass) {
+      const pct = Math.min(100, Math.round(bass * 135));
+      const meterFill = document.getElementById('bass-meter-fill');
+      const bassReadout = document.getElementById('bass-readout');
+      if (meterFill) meterFill.style.width = `${pct}%`;
+      if (bassReadout) bassReadout.textContent = `${pct}%`;
+
+      for (let i = 1; i <= 4; i++) {
+        const bar = document.getElementById(`nav-eq-${i}`);
+        if (bar) {
+          const scale = synth.isPlaying
+            ? Math.min(1.0, 0.25 + bass * (0.9 + i * 0.22))
+            : 0.25;
+          bar.style.transform = `scaleY(${scale.toFixed(2)})`;
+        }
+      }
+    }
+
+    /* =========================================================
+       7. EVENT LISTENERS (Pointer, Scroll, Resize, Visibility)
+    ========================================================== */
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        pointerTarget.x = e.clientX / Math.max(window.innerWidth, 1);
+        pointerTarget.y = e.clientY / Math.max(window.innerHeight, 1);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        rippleCenter.x = e.clientX / Math.max(window.innerWidth, 1);
+        rippleCenter.y = e.clientY / Math.max(window.innerHeight, 1);
+        rippleTime = 0.0;
+      },
+      { passive: true }
+    );
+
+    function updateScrollTarget() {
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      scrollTarget = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+      const progressBar = document.getElementById('scroll-progress-bar');
+      if (progressBar) {
+        progressBar.style.width = `${(scrollTarget * 100).toFixed(2)}%`;
+      }
+    }
+
+    window.addEventListener('scroll', updateScrollTarget, { passive: true });
+
+    window.addEventListener('resize', () => {
+      if (!webglActive) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      fluidUniforms.uResolution.value.set(w, h);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      isPageHidden = document.hidden;
+      if (isPageHidden) {
+        if (rafId) cancelAnimationFrame(rafId);
+      } else {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    });
+
+    /* =========================================================
+       8. CSS 3D PERSPECTIVE TILT ARTIST CARDS
+    ========================================================== */
+    if (!prefersReducedMotion) {
+      document.querySelectorAll('[data-tilt-card]').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rotY = (x - 0.5) * 18;
+          const rotX = (0.5 - y) * 18;
+          card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+          card.style.setProperty('--glare-x', `${(x * 100).toFixed(1)}%`);
+          card.style.setProperty('--glare-y', `${(y * 100).toFixed(1)}%`);
+        });
+
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
+      });
+    }
+
+    /* =========================================================
+       9. UI CONTROLS & FORM INTERACTION
+    ========================================================== */
+    document.getElementById('nav-audio-toggle')?.addEventListener('click', () => synth.toggle());
+    document.getElementById('hero-drop-beat')?.addEventListener('click', () => {
+      synth.start();
+      document.getElementById('vault')?.scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('deck-play-btn')?.addEventListener('click', () => synth.toggle());
+
+    document.querySelectorAll('.track-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        synth.setTrack(Number(btn.dataset.trackIndex));
+      });
+    });
+
+    document.querySelectorAll('[data-preview-track]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        synth.setTrack(Number(btn.dataset.previewTrack));
+        synth.start();
+      });
+    });
+
+    document.getElementById('volume-slider')?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      synth.setVolume(val);
+      const readout = document.getElementById('vol-readout');
+      if (readout) readout.textContent = `${Math.round(val * 100)}%`;
+    });
+
+    document.getElementById('filter-slider')?.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      synth.setFilter(val);
+      const readout = document.getElementById('filter-readout');
+      if (readout) readout.textContent = `${Math.round(val)} Hz`;
+    });
+
+    document.getElementById('demo-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('artist-name').value.trim();
+      const feedback = document.getElementById('form-feedback');
+      if (feedback) {
+        feedback.textContent = `✦ TRANSMISSION RECEIVED, ${name.toUpperCase()}! WELCOME TO THE BOOMBOX COSMOS.`;
+        feedback.classList.remove('hidden');
+      }
+      e.target.reset();
+    });
+
+    /* =========================================================
+       10. BOOTSTRAP ON WINDOW LOAD
+    ========================================================== */
+    window.addEventListener('load', () => {
+      initWebGL();
+      updateScrollTarget();
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
